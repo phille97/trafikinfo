@@ -1,0 +1,136 @@
+name: Regenerate
+
+# Once a day, regenerate the code from Trafikverket's schemas. Changes go into
+# a pull request that merges itself once the required checks pass, unless
+# the regeneration removed public API: then the PR waits for a human.
+#
+# Needs a REGEN_TOKEN secret: a fine-grained personal access token for this
+# repository with "Contents" and "Pull requests" read and write. The default
+# GITHUB_TOKEN can't be used, because pull requests it opens and merges it
+# performs don't start other workflows, so CI and the release would never run.
+
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: regenerate
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  BRANCH: automated/regenerate
+
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+
+    - uses: actions/setup-go@v5
+      with:
+        go-version-file: go.mod
+
+    - name: Regenerate
+      run: >-
+        go run ./cmd/trafikgen regen
+        -report "$RUNNER_TEMP/removed.txt"
+        -summary "$RUNNER_TEMP/summary.md"
+
+    - name: Check for changes
+      id: changes
+      run: |
+        if [ -z "$(git status --porcelain -- trv internal/trv)" ]; then
+          echo "Generated code is up to date."
+          echo "changed=false" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        echo "changed=true" >> "$GITHUB_OUTPUT"
+        git diff --stat -- trv internal/trv
+
+    # Catch broken output here rather than in a pull request.
+    - name: Test
+      if: steps.changes.outputs.changed == 'true'
+      run: |
+        test -z "$(gofmt -l .)"
+        go vet ./...
+        go test -race ./...
+
+    - name: Write pull request body
+      id: body
+      run: |
+        body="$RUNNER_TEMP/body.md"
+        {
+          echo "Automated regeneration from Trafikverket's schemas."
+          echo
+          if [ -s "$RUNNER_TEMP/removed.txt" ]; then
+            echo "> [!WARNING]"
+            echo "> This regeneration removes public API, so it is **not** merged automatically."
+            echo "> Trafikverket may have changed a published schema version in place; check whether"
+            echo "> the change is real before merging."
+          else
+            echo "No public API was removed, so this PR merges itself once the checks pass."
+          fi
+          echo
+          echo "Merging publishes a new minor release, whose notes are the summary below."
+          echo "Edit the summary before merging to change them."
+          echo
+          echo "## What changed"
+          echo
+          # The release workflow copies the text between these markers.
+          echo "<!-- summary:start -->"
+          cat "$RUNNER_TEMP/summary.md"
+          echo "<!-- summary:end -->"
+          echo
+          echo "<details><summary>Files</summary>"
+          echo
+          echo '```'
+          git diff --stat -- trv internal/trv
+          echo '```'
+          echo
+          echo "</details>"
+        } > "$body"
+        echo "path=$body" >> "$GITHUB_OUTPUT"
+        if [ -s "$RUNNER_TEMP/removed.txt" ]; then
+          echo "breaking=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "breaking=false" >> "$GITHUB_OUTPUT"
+        fi
+
+    # Runs even without changes: if an earlier PR is still open and the
+    # schemas have since gone back to match main, this closes it.
+    - name: Create, update or close pull request
+      id: pr
+      uses: peter-evans/create-pull-request@v7
+      with:
+        token: ${{ secrets.REGEN_TOKEN }}
+        branch: ${{ env.BRANCH }}
+        delete-branch: true
+        add-paths: |
+          trv
+          internal/trv
+        commit-message: Regenerate types from Trafikverket schemas
+        title: Regenerate types from Trafikverket schemas
+        body-path: ${{ steps.body.outputs.path }}
+        labels: ${{ steps.body.outputs.breaking == 'true' && 'regenerate,breaking' || 'regenerate' }}
+
+    - name: Set auto-merge
+      if: >-
+        steps.pr.outputs.pull-request-number != '' &&
+        (steps.pr.outputs.pull-request-operation == 'created' || steps.pr.outputs.pull-request-operation == 'updated')
+      env:
+        GH_TOKEN: ${{ secrets.REGEN_TOKEN }}
+        PR: ${{ steps.pr.outputs.pull-request-number }}
+        BREAKING: ${{ steps.body.outputs.breaking }}
+      run: |
+        if [ "$BREAKING" = "true" ]; then
+          # An earlier, harmless run may have turned auto-merge on for this PR.
+          gh pr merge "$PR" --disable-auto || true
+          echo "Public API removed: leaving PR #$PR for review."
+        else
+          gh pr edit "$PR" --remove-label breaking || true
+          gh pr merge "$PR" --auto --squash
+        fi

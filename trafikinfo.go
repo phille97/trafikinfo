@@ -74,6 +74,9 @@
 //   - https://creativecommons.org/publicdomain/zero/1.0/.
 package trafikinfo
 
+// Regenerates trv/ and internal/trv/ from Trafikverket's schemas. Needs network access.
+//go:generate go run ./cmd/trafikgen regen
+
 const (
 	Endpoint = "https://api.trafikinfo.trafikverket.se/v2/data.xml"
 )
