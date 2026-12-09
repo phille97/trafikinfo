@@ -1,6 +1,6 @@
 name: Regenerate
 
-# Once a day, regenerate the code from Trafikverket's schemas. Changes go into
+# Once a week, regenerate the code from Trafikverket's schemas. Changes go into
 # a pull request that merges itself once the required checks pass, unless
 # the regeneration removed public API: then the PR waits for a human.
 #
@@ -11,7 +11,7 @@ name: Regenerate
 
 on:
   schedule:
-    - cron: '17 4 * * *'
+    - cron: '17 4 * * 1' # Mondays 04:17 UTC
   workflow_dispatch:
 
 concurrency:
