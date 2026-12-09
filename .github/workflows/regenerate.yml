@@ -1,6 +1,6 @@
 name: Regenerate
 
-# Once a day, regenerate the code from Trafikverket's schemas. Changes go into
+# Once a week, regenerate the code from Trafikverket's schemas. Changes go into
 # a pull request that merges itself once the required checks pass, unless
 # the regeneration removed public API: then the PR waits for a human.
 #
@@ -11,7 +11,7 @@ name: Regenerate
 
 on:
   schedule:
-    - cron: '17 4 * * *'
+    - cron: '17 4 * * 1' # Mondays 04:17 UTC
   workflow_dispatch:
 
 concurrency:
@@ -34,11 +34,31 @@ jobs:
       with:
         go-version-file: go.mod
 
+    # Exit code 3 means fetching from Trafikverket failed, e.g. the API was
+    # down; that is retried a few times, a while apart. Any other failure
+    # (a generator bug, a schema gone from the index) fails straight away.
+    # The binary is built first because `go run` reports every failure as 1.
     - name: Regenerate
-      run: >-
-        go run ./cmd/trafikgen regen
-        -report "$RUNNER_TEMP/removed.txt"
-        -summary "$RUNNER_TEMP/summary.md"
+      env:
+        ATTEMPTS: 3
+        RETRY_WAIT: 900
+      run: |
+        go build -o "$RUNNER_TEMP/trafikgen" ./cmd/trafikgen
+        for attempt in $(seq 1 "$ATTEMPTS"); do
+          code=0
+          "$RUNNER_TEMP/trafikgen" regen \
+            -report "$RUNNER_TEMP/removed.txt" \
+            -summary "$RUNNER_TEMP/summary.md" || code=$?
+          if [ "$code" -ne 3 ]; then
+            exit "$code"
+          fi
+          if [ "$attempt" -lt "$ATTEMPTS" ]; then
+            echo "::warning::Downloading from Trafikverket failed (attempt $attempt of $ATTEMPTS), retrying in $((RETRY_WAIT / 60)) minutes"
+            sleep "$RETRY_WAIT"
+          fi
+        done
+        echo "::error::Downloading from Trafikverket failed $ATTEMPTS times"
+        exit 3
 
     - name: Check for changes
       id: changes

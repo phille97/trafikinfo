@@ -1,6 +1,11 @@
 package main
 
 import (
+	"context"
+	"errors"
+	"io"
+	"net/http"
+	"net/http/httptest"
 	"slices"
 	"strings"
 	"testing"
@@ -67,4 +72,37 @@ func TestResolve(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestDownloadErrorClassification(t *testing.T) {
+	serve := func(t *testing.T, h http.HandlerFunc) {
+		t.Helper()
+		srv := httptest.NewServer(h)
+		t.Cleanup(srv.Close)
+		old := base
+		base = srv.URL
+		t.Cleanup(func() { base = old })
+	}
+
+	t.Run("unreachable API is a download error", func(t *testing.T) {
+		serve(t, func(w http.ResponseWriter, r *http.Request) {
+			http.Error(w, "gone fishing", http.StatusNotFound)
+		})
+		err := download(context.Background(), t.TempDir())
+		var dl *downloadError
+		if !errors.As(err, &dl) {
+			t.Fatalf("got %v (%T), want a *downloadError", err, err)
+		}
+	})
+
+	t.Run("schema missing from index is not a download error", func(t *testing.T) {
+		serve(t, func(w http.ResponseWriter, r *http.Request) {
+			io.WriteString(w, `[{"objectTypeName":"Unrelated","versions":["1.0"],"namespace":""}]`)
+		})
+		err := download(context.Background(), t.TempDir())
+		var dl *downloadError
+		if err == nil || errors.As(err, &dl) {
+			t.Fatalf("got %v, want a plain error", err)
+		}
+	})
 }
