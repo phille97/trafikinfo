@@ -85,8 +85,8 @@ func (x *RailwayEvent) OperativeEventID() *string {
 	return x.data.OperativeEventId
 }
 
-// SV: Händelsens status (MöjligOperativHändelse, BedömdEjOperativHändelse, OperativHändelse)
-// EN: Status of the railway event (MöjligOperativHändelse=operative event candidate, BedömdEjOperativHändelse=assessed not operative event, OperativHändelse=operative event)
+// SV: Händelsens status (Ingen=endast orsakskodad händelse, MöjligOperativHändelse, BedömdEjOperativHändelse, OperativHändelse)
+// EN: Status of the railway event (Ingen=event with cause code only, MöjligOperativHändelse=operative event candidate, BedömdEjOperativHändelse=assessed not operative event, OperativHändelse=operative event)
 func (x *RailwayEvent) EventStatus() *string {
 	if x.data == nil {
 		return nil
@@ -94,8 +94,8 @@ func (x *RailwayEvent) EventStatus() *string {
 	return x.data.EventStatus
 }
 
-// EN: Specifies if the object is deleted.
-// SV: Anger om objektet är raderat.
+// SV: Borttagen
+// EN: Deleted
 func (x *RailwayEvent) Deleted() *bool {
 	if x.data == nil {
 		return nil
@@ -150,55 +150,6 @@ func (x *RailwayEvent) ModifiedTime() *time.Time {
 		return nil
 	}
 	return x.data.ModifiedTime
-}
-
-func (x *RailwayEvent) CheckoutID() *string {
-	if x.data == nil {
-		return nil
-	}
-	return x.data.Checkoutid
-}
-
-func (x *RailwayEvent) Checkouts() *int64 {
-	if x.data == nil {
-		return nil
-	}
-	return x.data.Checkouts
-}
-
-func (x *RailwayEvent) LeasedUntil() *time.Time {
-	if x.data == nil {
-		return nil
-	}
-	return x.data.Leaseduntil
-}
-
-func (x *RailwayEvent) Acknowledged() *time.Time {
-	if x.data == nil {
-		return nil
-	}
-	return x.data.Acknowledged
-}
-
-func (x *RailwayEvent) StatusCode() *uint8 {
-	if x.data == nil {
-		return nil
-	}
-	return x.data.Statuscode
-}
-
-func (x *RailwayEvent) ItemsAcknowledged() *int64 {
-	if x.data == nil {
-		return nil
-	}
-	return x.data.Itemsacknowledged
-}
-
-func (x *RailwayEvent) ItemsLeft() *int64 {
-	if x.data == nil {
-		return nil
-	}
-	return x.data.Itemsleft
 }
 
 type SelectedSection struct {

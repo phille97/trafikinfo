@@ -22,7 +22,8 @@ type TrainAnnouncement struct {
 	Booking []Booking `xml:"Booking,omitempty"`
 	// SV: Anger om ankomsten/avgången är inställd
 	Canceled *bool `xml:"Canceled,omitempty"`
-	// SV: Anger att dataposten raderats
+	// EN: Specifies if the object is deleted.
+	// SV: Anger om objektet är raderat.
 	Deleted *bool `xml:"Deleted,omitempty"`
 	// SV: Utgångsdatum för det Operativa tågnumret.
 	DepartureDateOTN *time.Time `xml:"DepartureDateOTN,omitempty"`
@@ -42,8 +43,6 @@ type TrainAnnouncement struct {
 	LocationSignature *string `xml:"LocationSignature,omitempty"`
 	// SV: Url till trafikägarens mobila hemsida
 	MobileWebLink *string `xml:"MobileWebLink,omitempty"`
-	// SV: Tidpunkt då dataposten ändrades
-	ModifiedTime *time.Time `xml:"ModifiedTime,omitempty"`
 	// SV: Anger i vilken ordning tåget nyutrustats. Om ingen nyutrustning skett kommer värdet vara noll
 	NewEquipment *int `xml:"NewEquipment,omitempty"`
 	// SV: Det järnvägsföretag som utför järnvägstrafik, alltså kör tåget, för en trafikorganisatör.
@@ -53,8 +52,7 @@ type TrainAnnouncement struct {
 	// SV: Identifierare i TAF/TAP format.
 	// EN: Identifiers in TAF/TAP format.
 	OperationalTransportIdentifiers []CompositIdentifierOperationalType `xml:"OperationalTransportIdentifiers,omitempty"`
-	// SV: Kod för övrig annonseringsinformation och övrig annonseringsinformation, ex. "Trevlig resa!", "Bakre fordon går låst!", "Ingen påstigning"
-	OtherInformation []OtherInformation `xml:"OtherInformation,omitempty"`
+	OtherInformation                []OtherInformation                  `xml:"OtherInformation,omitempty"`
 	// SV: Anger en planerad försening och dess giltighet anges med PlannedEstimatedTimeAtLocationIsValid-flaggan
 	PlannedEstimatedTimeAtLocation *time.Time `xml:"PlannedEstimatedTimeAtLocation,omitempty"`
 	// SV: Anger om PlaneradBeraknadTid är giltig. Kommer sättas till false när en operativ beräknad tidrapport, tidrapport eller slopningsrapport skapas
@@ -64,7 +62,9 @@ type TrainAnnouncement struct {
 	// SV: Tågets annonserade avgångsdatum
 	ScheduledDepartureDateTime *time.Time `xml:"ScheduledDepartureDateTime,omitempty"`
 	// SV: Servicekod och lite extra utöver produktinformation, ex "Bistro", "Sov-och liggv"
-	Service []Service `xml:"Service,omitempty"`
+	Service             []Service  `xml:"Service,omitempty"`
+	TechnicalDateTime   *time.Time `xml:"TechnicalDateTime,omitempty"`
+	TechnicalTrainIdent *string    `xml:"TechnicalTrainIdent,omitempty"`
 	// SV: När tåget har ankommit eller avgått
 	TimeAtLocation *time.Time `xml:"TimeAtLocation,omitempty"`
 	// SV: När tåget har ankommit eller avgått, med sekunder
@@ -85,6 +85,27 @@ type TrainAnnouncement struct {
 	WebLink *string `xml:"WebLink,omitempty"`
 	// SV: Namn på trafikinfoägaren att använda i länkar
 	WebLinkName *string `xml:"WebLinkName,omitempty"`
+	// EN: Specifies when the object is stored.
+	// SV: Anger när objektet är sparat.
+	ModifiedTime *time.Time `xml:"ModifiedTime,omitempty"`
+}
+
+type ViaFromLocation struct {
+	// SV: Namn på via frånstation. Notera att det avser vad som ska annonseras för resenärerna, det vill säga vad som ska visas på skyltar o.dyl. ViaFromLocation kan med andra ord ha olika innehåll för samma tåg vid olika stationer och olika innehåll vad ankomster respektive avgångar. Fältet anger hur från-stationer ska annonseras.
+	LocationName *string `xml:"LocationName,omitempty"`
+	// SV: Prioritet för vilka stationer som ska visas.
+	Priority *int `xml:"Priority,omitempty"`
+	// SV: Vilken ordning stationer ska visas.
+	Order *int `xml:"Order,omitempty"`
+}
+
+type ViaToLocation struct {
+	// SV: Namn på vi. Notera att det avser vad som ska annonseras för resenärerna, det vill säga vad som ska visas på skyltar o.dyl. ViaToLocation kan med andra ord ha olika innehåll för samma tåg vid olika stationer och olika innehåll vad ankomster respektive avgångar. Fältet anger hur till-stationer ska annonseras.
+	LocationName *string `xml:"LocationName,omitempty"`
+	// SV: Prioritet för vilka stationer som ska visas.
+	Priority *int `xml:"Priority,omitempty"`
+	// SV: Vilken ordning stationer ska visas.
+	Order *int `xml:"Order,omitempty"`
 }
 
 type Booking struct {
@@ -131,13 +152,6 @@ type CompositIdentifierOperationalType struct {
 	StartDate *string `xml:"StartDate,omitempty"`
 }
 
-type OtherInformation struct {
-	// SV: Kod för övrig annonseringsinformation
-	Code *string `xml:"Code,omitempty"`
-	// SV: Text som ger övrig annonseringinformation, ex. "Trevlig resa!", "Bakre vagnen låst!", "Ingen påstigning"
-	Description *string `xml:"Description,omitempty"`
-}
-
 type ProductInformation struct {
 	// SV: Kod för produkten
 	Code *string `xml:"Code,omitempty"`
@@ -175,20 +189,9 @@ type TypeOfTraffic struct {
 	Description *string `xml:"Description,omitempty"`
 }
 
-type ViaFromLocation struct {
-	// SV: Namn på via frånstation. Notera att det avser vad som ska annonseras för resenärerna, det vill säga vad som ska visas på skyltar o.dyl. ViaFromLocation kan med andra ord ha olika innehåll för samma tåg vid olika stationer och olika innehåll vad ankomster respektive avgångar. Fältet anger hur från-stationer ska annonseras.
-	LocationName *string `xml:"LocationName,omitempty"`
-	// SV: Prioritet för vilka stationer som ska visas.
-	Priority *int `xml:"Priority,omitempty"`
-	// SV: Vilken ordning stationer ska visas.
-	Order *int `xml:"Order,omitempty"`
-}
-
-type ViaToLocation struct {
-	// SV: Namn på vi. Notera att det avser vad som ska annonseras för resenärerna, det vill säga vad som ska visas på skyltar o.dyl. ViaToLocation kan med andra ord ha olika innehåll för samma tåg vid olika stationer och olika innehåll vad ankomster respektive avgångar. Fältet anger hur till-stationer ska annonseras.
-	LocationName *string `xml:"LocationName,omitempty"`
-	// SV: Prioritet för vilka stationer som ska visas.
-	Priority *int `xml:"Priority,omitempty"`
-	// SV: Vilken ordning stationer ska visas.
-	Order *int `xml:"Order,omitempty"`
+type OtherInformation struct {
+	// SV: Kod för övrig annonseringsinformation
+	Code *string `xml:"Code,omitempty"`
+	// SV: Text som ger övrig annonseringinformation, ex. "Trevlig resa!", "Bakre vagnen låst!", "Ingen påstigning"
+	Description *string `xml:"Description,omitempty"`
 }

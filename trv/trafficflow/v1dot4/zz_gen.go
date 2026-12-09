@@ -112,7 +112,7 @@ func (x *TrafficFlow) Geometry() *Geometry {
 	return &Geometry{data: x.data.Geometry}
 }
 
-// SV: <div class="toggleTitle" xmlns="http://trafikverket.se/TrafficFlow.xsd">Regionsnummer</div> <div class="toggle arrowR" xmlns="http://trafikverket.se/TrafficFlow.xsd" /> <div class="toggleContent" xmlns="http://trafikverket.se/TrafficFlow.xsd"> <table class="table table-condensed"> <tr> <td>1</td> <td>Region Norr</td> </tr> <tr> <td>2</td> <td>Region Mitt</td> </tr> <tr> <td>3</td> <td>Region Öst</td> </tr> <tr> <td>4</td> <td>Region Stockholm</td> </tr> <tr> <td>5</td> <td>Region Väst</td> </tr> <tr> <td>6</td> <td>Region Syd</td> </tr> </table> </div>
+// SV: <div class="toggleTitle" xmlns="http://trafikverket.se/TrafficFlow.xsd">Regionsnummer</div> <div class="toggle arrowR" xmlns="http://trafikverket.se/TrafficFlow.xsd" /> <div class="toggleContent" xmlns="http://trafikverket.se/TrafficFlow.xsd"> <table class="table table-condensed"> <tr> <td>1</td> <td>Norra regionen</td> </tr> <tr> <td>2</td> <td>Mellersta regionen</td> </tr> <tr> <td>3</td> <td>Östra regionen</td> </tr> <tr> <td>4</td> <td>Västra regionen</td> </tr> <tr> <td>5</td> <td>Sydöstra regionen</td> </tr> <tr> <td>6</td> <td>Södra regionen</td> </tr> </table> </div>
 func (x *TrafficFlow) RegionID() *int {
 	if x.data == nil {
 		return nil

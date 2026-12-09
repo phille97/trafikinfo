@@ -26,9 +26,12 @@ type WeatherMeasurepoint struct {
 	Checkouts         *int64     `xml:"checkouts,attr,omitempty"`
 	Leaseduntil       *time.Time `xml:"leaseduntil,attr,omitempty"`
 	Acknowledged      *time.Time `xml:"acknowledged,attr,omitempty"`
+	Rejected          *time.Time `xml:"rejected,attr,omitempty"`
 	Statuscode        *uint8     `xml:"statuscode,attr,omitempty"`
 	Itemsacknowledged *int64     `xml:"itemsacknowledged,attr,omitempty"`
 	Itemsleft         *int64     `xml:"itemsleft,attr,omitempty"`
+	Itemsrejected     *int64     `xml:"itemsrejected,attr,omitempty"`
+	Clearedto         *time.Time `xml:"clearedto,attr,omitempty"`
 }
 
 type Geometry struct {

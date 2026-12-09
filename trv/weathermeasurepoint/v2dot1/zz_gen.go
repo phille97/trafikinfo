@@ -138,6 +138,13 @@ func (x *WeatherMeasurepoint) Acknowledged() *time.Time {
 	return x.data.Acknowledged
 }
 
+func (x *WeatherMeasurepoint) Rejected() *time.Time {
+	if x.data == nil {
+		return nil
+	}
+	return x.data.Rejected
+}
+
 func (x *WeatherMeasurepoint) StatusCode() *uint8 {
 	if x.data == nil {
 		return nil
@@ -157,6 +164,20 @@ func (x *WeatherMeasurepoint) ItemsLeft() *int64 {
 		return nil
 	}
 	return x.data.Itemsleft
+}
+
+func (x *WeatherMeasurepoint) Itemsrejected() *int64 {
+	if x.data == nil {
+		return nil
+	}
+	return x.data.Itemsrejected
+}
+
+func (x *WeatherMeasurepoint) Clearedto() *time.Time {
+	if x.data == nil {
+		return nil
+	}
+	return x.data.Clearedto
 }
 
 type Geometry struct {

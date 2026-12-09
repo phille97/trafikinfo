@@ -53,8 +53,8 @@ type OperativeEvent struct {
 	// SV: Version
 	// EN: Version
 	Version *int `xml:"Version,omitempty"`
-	// EN: Specifies if the object is deleted.
-	// SV: Anger om objektet är raderat.
+	// SV: Borttagen
+	// EN: Deleted
 	Deleted *bool `xml:"Deleted,omitempty"`
 	// SV: Information om trafikpåverkan kopplat till den operativa händelsen
 	// EN: Traffic impact information related to the operative event
