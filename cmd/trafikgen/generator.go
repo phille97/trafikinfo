@@ -1,10 +1,11 @@
 package main
 
 import (
-	"bufio"
+	"bytes"
 	"context"
 	"encoding/xml"
 	"fmt"
+	"go/format"
 	"io"
 	"io/fs"
 	"os"
@@ -23,7 +24,7 @@ func generate(_ context.Context, dir string, output string) error {
 		if err != nil {
 			return err
 		}
-		if !info.IsDir() {
+		if !info.IsDir() && filepath.Ext(path) == ".xsd" {
 			schemas = append(schemas, path)
 		}
 		return nil
@@ -31,71 +32,73 @@ func generate(_ context.Context, dir string, output string) error {
 		return err
 	}
 
+	if len(schemas) == 0 {
+		return fmt.Errorf("no .xsd files found in %s", dir)
+	}
+
 	for _, schema := range schemas {
-		mdata := meta.ParseSchema(schema)
-
-		r, err := os.Open(schema)
-		if err != nil {
-			return err
-		}
-		data, err := parse(r, mdata)
-		if err != nil {
-			return err
-		}
-
-		fmt.Println("walking XSD for ", mdata.Name, mdata.Version)
-		render := tree.WalkXSD(data)
-
-		intPath := filepath.Join(output, "internal", "trv", strings.ToLower(mdata.Name), mdata.PackageVersion())
-		if err := os.MkdirAll(intPath, os.ModePerm); err != nil {
-			return err
-		}
-		intPkg, err := os.Create(filepath.Join(intPath, "zz_gen.go"))
-		if err != nil {
-			return err
-		}
-		intBuf := bufio.NewWriter(intPkg)
-
-		// Write the internal packages
-		fmt.Println("rendering internal for", mdata.Name, mdata.Version)
-		render.InternalTemplate(intBuf)
-
-		if err := intBuf.Flush(); err != nil {
-			return err
-		}
-		if err := intPkg.Sync(); err != nil {
-			return err
-		}
-		if err := intPkg.Close(); err != nil {
-			return err
-		}
-
-		pubPath := filepath.Join(output, "trv", strings.ToLower(mdata.Name), mdata.PackageVersion())
-		if err := os.MkdirAll(pubPath, os.ModePerm); err != nil {
-			return err
-		}
-		pubPkg, err := os.Create(filepath.Join(pubPath, "zz_gen.go"))
-		if err != nil {
-			return err
-		}
-		pubBuf := bufio.NewWriter(pubPkg)
-
-		// Write the public packages
-		fmt.Println("rendering public for", mdata.Name, mdata.Version)
-		render.PublicTemplate(pubBuf)
-
-		if err := pubBuf.Flush(); err != nil {
-			return err
-		}
-		if err := pubPkg.Sync(); err != nil {
-			return err
-		}
-		if err := pubPkg.Close(); err != nil {
-			return err
+		if err := generateOne(schema, output); err != nil {
+			return fmt.Errorf("%s: %w", filepath.Base(schema), err)
 		}
 	}
 
 	return nil
+}
+
+func generateOne(schema, output string) (err error) {
+	// The tree walker panics on XSD constructs it doesn't understand.
+	// Turn that into an error that names the schema.
+	defer func() {
+		if r := recover(); r != nil {
+			err = fmt.Errorf("unsupported schema: %v", r)
+		}
+	}()
+
+	mdata := meta.ParseSchema(schema)
+
+	r, err := os.Open(schema)
+	if err != nil {
+		return err
+	}
+	data, err := parse(r, mdata)
+	r.Close()
+	if err != nil {
+		return err
+	}
+
+	fmt.Println("walking XSD for ", mdata.Name, mdata.Version)
+	render := tree.WalkXSD(data)
+
+	pkgDir := filepath.Join(strings.ToLower(mdata.Name), mdata.PackageVersion())
+
+	fmt.Println("rendering internal for", mdata.Name, mdata.Version)
+	var internal bytes.Buffer
+	render.InternalTemplate(&internal)
+	if err := writeGoFile(filepath.Join(output, "internal", "trv", pkgDir, "zz_gen.go"), internal.Bytes()); err != nil {
+		return err
+	}
+
+	fmt.Println("rendering public for", mdata.Name, mdata.Version)
+	var public bytes.Buffer
+	render.PublicTemplate(&public)
+	if err := writeGoFile(filepath.Join(output, "trv", pkgDir, "zz_gen.go"), public.Bytes()); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+// writeGoFile gofmts src and writes it to path. Formatting also parses the
+// code, so a template that renders invalid Go fails here.
+func writeGoFile(path string, src []byte) error {
+	formatted, err := format.Source(src)
+	if err != nil {
+		return fmt.Errorf("generated invalid Go for %s: %w", path, err)
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(path, formatted, 0o644)
 }
 
 func parse(r io.Reader, meta meta.Data) (*xsd.Schema, error) {
