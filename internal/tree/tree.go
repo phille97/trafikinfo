@@ -4,6 +4,7 @@ package tree
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"unicode"
 
@@ -42,6 +43,8 @@ func WalkXSD(schema *xsd.Schema) *Root {
 	r := &Root{
 		Meta: schema.Meta,
 	}
+
+	schema = withNamedElementTypes(schema)
 
 	cts := map[string]xsd.ComplexType{}
 	ags := map[string]xsd.AttributeGroup{}
@@ -213,6 +216,36 @@ func WalkXSD(schema *xsd.Schema) *Root {
 	return r
 }
 
+// withNamedElementTypes returns a copy of schema in which every top-level
+// element that defines its type inline, like
+//
+//	<xs:element name="OtherInformation"><xs:complexType>...</xs:complexType></xs:element>
+//
+// instead refers to a complexType of the same name, so that the rest of the
+// walk can treat it like any other named type.
+func withNamedElementTypes(schema *xsd.Schema) *xsd.Schema {
+	res := *schema
+	res.ComplexTypes = slices.Clone(schema.ComplexTypes)
+	res.Elements = slices.Clone(schema.Elements)
+
+	for i, el := range res.Elements {
+		if el.ComplexType == nil || el.Type != "" || el.Name == "" {
+			continue
+		}
+		for _, ct := range res.ComplexTypes {
+			if goName(ct.Name) == goName(el.Name) {
+				panic(fmt.Sprintf("element %s defines its type inline, but a complexType with that name already exists", el.Name))
+			}
+		}
+		ct := *el.ComplexType
+		ct.Name = el.Name
+		res.ComplexTypes = append(res.ComplexTypes, ct)
+		res.Elements[i].Type = el.Name
+		res.Elements[i].ComplexType = nil
+	}
+	return &res
+}
+
 func (n *Node) ResolveType(tm TypeMap) {
 	if n.Type.Final {
 		return
@@ -263,7 +296,18 @@ func ElemToNode(elem xsd.Element, refs map[string]xsd.Element) (*Node, bool) {
 		if !ok {
 			panic(fmt.Sprintf("cannot handle elem with ref: %s", elem.Reference))
 		}
+		// How often the element occurs is set where it's referenced, not
+		// on the referenced declaration. Documentation can be on either.
+		refElem.Multiple = elem.Multiple
+		if elem.Annotation != nil {
+			refElem.Annotation = elem.Annotation
+		}
 		elem = refElem
+	}
+	if elem.ComplexType != nil && elem.Type == "" {
+		// Only top-level elements with an inline type are supported; see
+		// withNamedElementTypes. Anything else would silently become a string.
+		panic(fmt.Sprintf("element %s defines an inline complexType, which is not supported here", elem.Name))
 	}
 	n := Node{
 		Name:     goName(elem.Name),
