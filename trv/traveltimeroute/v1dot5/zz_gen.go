@@ -197,6 +197,13 @@ func (x *TravelTimeRoute) Acknowledged() *time.Time {
 	return x.data.Acknowledged
 }
 
+func (x *TravelTimeRoute) Rejected() *time.Time {
+	if x.data == nil {
+		return nil
+	}
+	return x.data.Rejected
+}
+
 func (x *TravelTimeRoute) StatusCode() *uint8 {
 	if x.data == nil {
 		return nil
@@ -216,6 +223,20 @@ func (x *TravelTimeRoute) ItemsLeft() *int64 {
 		return nil
 	}
 	return x.data.Itemsleft
+}
+
+func (x *TravelTimeRoute) Itemsrejected() *int64 {
+	if x.data == nil {
+		return nil
+	}
+	return x.data.Itemsrejected
+}
+
+func (x *TravelTimeRoute) Clearedto() *time.Time {
+	if x.data == nil {
+		return nil
+	}
+	return x.data.Clearedto
 }
 
 type Geometry struct {

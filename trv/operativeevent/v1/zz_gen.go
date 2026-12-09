@@ -183,8 +183,8 @@ func (x *OperativeEvent) Version() *int {
 	return x.data.Version
 }
 
-// EN: Specifies if the object is deleted.
-// SV: Anger om objektet är raderat.
+// SV: Borttagen
+// EN: Deleted
 func (x *OperativeEvent) Deleted() *bool {
 	if x.data == nil {
 		return nil

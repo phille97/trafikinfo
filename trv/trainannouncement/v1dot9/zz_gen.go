@@ -110,7 +110,8 @@ func (x *TrainAnnouncement) Canceled() *bool {
 	return x.data.Canceled
 }
 
-// SV: Anger att dataposten raderats
+// EN: Specifies if the object is deleted.
+// SV: Anger om objektet är raderat.
 func (x *TrainAnnouncement) Deleted() *bool {
 	if x.data == nil {
 		return nil
@@ -198,14 +199,6 @@ func (x *TrainAnnouncement) MobileWebLink() *string {
 	return x.data.MobileWebLink
 }
 
-// SV: Tidpunkt då dataposten ändrades
-func (x *TrainAnnouncement) ModifiedTime() *time.Time {
-	if x.data == nil {
-		return nil
-	}
-	return x.data.ModifiedTime
-}
-
 // SV: Anger i vilken ordning tåget nyutrustats. Om ingen nyutrustning skett kommer värdet vara noll
 func (x *TrainAnnouncement) NewEquipment() *int {
 	if x.data == nil {
@@ -243,7 +236,6 @@ func (x *TrainAnnouncement) OperationalTransportIdentifiers() []CompositIdentifi
 	return data
 }
 
-// SV: Kod för övrig annonseringsinformation och övrig annonseringsinformation, ex. "Trevlig resa!", "Bakre fordon går låst!", "Ingen påstigning"
 func (x *TrainAnnouncement) OtherInformation() []OtherInformation {
 	if len(x.data.OtherInformation) == 0 {
 		return nil
@@ -301,6 +293,20 @@ func (x *TrainAnnouncement) Services() []Service {
 		data = append(data, Service{data: &mem})
 	}
 	return data
+}
+
+func (x *TrainAnnouncement) TechnicalDateTime() *time.Time {
+	if x.data == nil {
+		return nil
+	}
+	return x.data.TechnicalDateTime
+}
+
+func (x *TrainAnnouncement) TechnicalTrainIdent() *string {
+	if x.data == nil {
+		return nil
+	}
+	return x.data.TechnicalTrainIdent
 }
 
 // SV: När tåget har ankommit eller avgått
@@ -407,6 +413,97 @@ func (x *TrainAnnouncement) WebLinkName() *string {
 		return nil
 	}
 	return x.data.WebLinkName
+}
+
+// EN: Specifies when the object is stored.
+// SV: Anger när objektet är sparat.
+func (x *TrainAnnouncement) ModifiedTime() *time.Time {
+	if x.data == nil {
+		return nil
+	}
+	return x.data.ModifiedTime
+}
+
+type ViaFromLocation struct {
+	data *schema.ViaFromLocation
+}
+
+func (ViaFromLocation) XMLName() xml.Name {
+	return xml.Name{Local: "ViaFromLocation"}
+}
+
+func (x *ViaFromLocation) UnmarshalXML(d *xml.Decoder, start xml.StartElement) error {
+	res := &schema.ViaFromLocation{}
+	if err := d.DecodeElement(res, &start); err != nil {
+		return err
+	}
+	x.data = res
+	return nil
+}
+
+// SV: Namn på via frånstation. Notera att det avser vad som ska annonseras för resenärerna, det vill säga vad som ska visas på skyltar o.dyl. ViaFromLocation kan med andra ord ha olika innehåll för samma tåg vid olika stationer och olika innehåll vad ankomster respektive avgångar. Fältet anger hur från-stationer ska annonseras.
+func (x *ViaFromLocation) LocationName() *string {
+	if x.data == nil {
+		return nil
+	}
+	return x.data.LocationName
+}
+
+// SV: Prioritet för vilka stationer som ska visas.
+func (x *ViaFromLocation) Priority() *int {
+	if x.data == nil {
+		return nil
+	}
+	return x.data.Priority
+}
+
+// SV: Vilken ordning stationer ska visas.
+func (x *ViaFromLocation) Order() *int {
+	if x.data == nil {
+		return nil
+	}
+	return x.data.Order
+}
+
+type ViaToLocation struct {
+	data *schema.ViaToLocation
+}
+
+func (ViaToLocation) XMLName() xml.Name {
+	return xml.Name{Local: "ViaToLocation"}
+}
+
+func (x *ViaToLocation) UnmarshalXML(d *xml.Decoder, start xml.StartElement) error {
+	res := &schema.ViaToLocation{}
+	if err := d.DecodeElement(res, &start); err != nil {
+		return err
+	}
+	x.data = res
+	return nil
+}
+
+// SV: Namn på vi. Notera att det avser vad som ska annonseras för resenärerna, det vill säga vad som ska visas på skyltar o.dyl. ViaToLocation kan med andra ord ha olika innehåll för samma tåg vid olika stationer och olika innehåll vad ankomster respektive avgångar. Fältet anger hur till-stationer ska annonseras.
+func (x *ViaToLocation) LocationName() *string {
+	if x.data == nil {
+		return nil
+	}
+	return x.data.LocationName
+}
+
+// SV: Prioritet för vilka stationer som ska visas.
+func (x *ViaToLocation) Priority() *int {
+	if x.data == nil {
+		return nil
+	}
+	return x.data.Priority
+}
+
+// SV: Vilken ordning stationer ska visas.
+func (x *ViaToLocation) Order() *int {
+	if x.data == nil {
+		return nil
+	}
+	return x.data.Order
 }
 
 type Booking struct {
@@ -587,39 +684,6 @@ func (x *CompositIdentifierOperationalType) StartDate() *string {
 	return x.data.StartDate
 }
 
-type OtherInformation struct {
-	data *schema.OtherInformation
-}
-
-func (OtherInformation) XMLName() xml.Name {
-	return xml.Name{Local: "OtherInformation"}
-}
-
-func (x *OtherInformation) UnmarshalXML(d *xml.Decoder, start xml.StartElement) error {
-	res := &schema.OtherInformation{}
-	if err := d.DecodeElement(res, &start); err != nil {
-		return err
-	}
-	x.data = res
-	return nil
-}
-
-// SV: Kod för övrig annonseringsinformation
-func (x *OtherInformation) Code() *string {
-	if x.data == nil {
-		return nil
-	}
-	return x.data.Code
-}
-
-// SV: Text som ger övrig annonseringinformation, ex. "Trevlig resa!", "Bakre vagnen låst!", "Ingen påstigning"
-func (x *OtherInformation) Description() *string {
-	if x.data == nil {
-		return nil
-	}
-	return x.data.Description
-}
-
 type ProductInformation struct {
 	data *schema.ProductInformation
 }
@@ -793,16 +857,16 @@ func (x *TypeOfTraffic) Description() *string {
 	return x.data.Description
 }
 
-type ViaFromLocation struct {
-	data *schema.ViaFromLocation
+type OtherInformation struct {
+	data *schema.OtherInformation
 }
 
-func (ViaFromLocation) XMLName() xml.Name {
-	return xml.Name{Local: "ViaFromLocation"}
+func (OtherInformation) XMLName() xml.Name {
+	return xml.Name{Local: "OtherInformation"}
 }
 
-func (x *ViaFromLocation) UnmarshalXML(d *xml.Decoder, start xml.StartElement) error {
-	res := &schema.ViaFromLocation{}
+func (x *OtherInformation) UnmarshalXML(d *xml.Decoder, start xml.StartElement) error {
+	res := &schema.OtherInformation{}
 	if err := d.DecodeElement(res, &start); err != nil {
 		return err
 	}
@@ -810,69 +874,20 @@ func (x *ViaFromLocation) UnmarshalXML(d *xml.Decoder, start xml.StartElement) e
 	return nil
 }
 
-// SV: Namn på via frånstation. Notera att det avser vad som ska annonseras för resenärerna, det vill säga vad som ska visas på skyltar o.dyl. ViaFromLocation kan med andra ord ha olika innehåll för samma tåg vid olika stationer och olika innehåll vad ankomster respektive avgångar. Fältet anger hur från-stationer ska annonseras.
-func (x *ViaFromLocation) LocationName() *string {
+// SV: Kod för övrig annonseringsinformation
+func (x *OtherInformation) Code() *string {
 	if x.data == nil {
 		return nil
 	}
-	return x.data.LocationName
+	return x.data.Code
 }
 
-// SV: Prioritet för vilka stationer som ska visas.
-func (x *ViaFromLocation) Priority() *int {
+// SV: Text som ger övrig annonseringinformation, ex. "Trevlig resa!", "Bakre vagnen låst!", "Ingen påstigning"
+func (x *OtherInformation) Description() *string {
 	if x.data == nil {
 		return nil
 	}
-	return x.data.Priority
-}
-
-// SV: Vilken ordning stationer ska visas.
-func (x *ViaFromLocation) Order() *int {
-	if x.data == nil {
-		return nil
-	}
-	return x.data.Order
-}
-
-type ViaToLocation struct {
-	data *schema.ViaToLocation
-}
-
-func (ViaToLocation) XMLName() xml.Name {
-	return xml.Name{Local: "ViaToLocation"}
-}
-
-func (x *ViaToLocation) UnmarshalXML(d *xml.Decoder, start xml.StartElement) error {
-	res := &schema.ViaToLocation{}
-	if err := d.DecodeElement(res, &start); err != nil {
-		return err
-	}
-	x.data = res
-	return nil
-}
-
-// SV: Namn på vi. Notera att det avser vad som ska annonseras för resenärerna, det vill säga vad som ska visas på skyltar o.dyl. ViaToLocation kan med andra ord ha olika innehåll för samma tåg vid olika stationer och olika innehåll vad ankomster respektive avgångar. Fältet anger hur till-stationer ska annonseras.
-func (x *ViaToLocation) LocationName() *string {
-	if x.data == nil {
-		return nil
-	}
-	return x.data.LocationName
-}
-
-// SV: Prioritet för vilka stationer som ska visas.
-func (x *ViaToLocation) Priority() *int {
-	if x.data == nil {
-		return nil
-	}
-	return x.data.Priority
-}
-
-// SV: Vilken ordning stationer ska visas.
-func (x *ViaToLocation) Order() *int {
-	if x.data == nil {
-		return nil
-	}
-	return x.data.Order
+	return x.data.Description
 }
 
 // Response can be used to decode the response from the API.

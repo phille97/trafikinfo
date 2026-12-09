@@ -23,11 +23,11 @@ type RailwayEvent struct {
 	// SV: ID för relaterad operativ händelse
 	// EN: ID of related operative event
 	OperativeEventId *string `xml:"OperativeEventId,omitempty"`
-	// SV: Händelsens status (MöjligOperativHändelse, BedömdEjOperativHändelse, OperativHändelse)
-	// EN: Status of the railway event (MöjligOperativHändelse=operative event candidate, BedömdEjOperativHändelse=assessed not operative event, OperativHändelse=operative event)
+	// SV: Händelsens status (Ingen=endast orsakskodad händelse, MöjligOperativHändelse, BedömdEjOperativHändelse, OperativHändelse)
+	// EN: Status of the railway event (Ingen=event with cause code only, MöjligOperativHändelse=operative event candidate, BedömdEjOperativHändelse=assessed not operative event, OperativHändelse=operative event)
 	EventStatus *string `xml:"EventStatus,omitempty"`
-	// EN: Specifies if the object is deleted.
-	// SV: Anger om objektet är raderat.
+	// SV: Borttagen
+	// EN: Deleted
 	Deleted *bool `xml:"Deleted,omitempty"`
 	// SV: Händelsens version
 	// EN: Version of the railway event
@@ -43,14 +43,7 @@ type RailwayEvent struct {
 	SelectedSection []SelectedSection `xml:"SelectedSection,omitempty"`
 	// EN: Specifies when the object is stored.
 	// SV: Anger när objektet är sparat.
-	ModifiedTime      *time.Time `xml:"ModifiedTime,omitempty"`
-	Checkoutid        *string    `xml:"checkoutid,attr,omitempty"`
-	Checkouts         *int64     `xml:"checkouts,attr,omitempty"`
-	Leaseduntil       *time.Time `xml:"leaseduntil,attr,omitempty"`
-	Acknowledged      *time.Time `xml:"acknowledged,attr,omitempty"`
-	Statuscode        *uint8     `xml:"statuscode,attr,omitempty"`
-	Itemsacknowledged *int64     `xml:"itemsacknowledged,attr,omitempty"`
-	Itemsleft         *int64     `xml:"itemsleft,attr,omitempty"`
+	ModifiedTime *time.Time `xml:"ModifiedTime,omitempty"`
 }
 
 type SelectedSection struct {
