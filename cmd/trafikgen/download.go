@@ -18,10 +18,8 @@ import (
 	"time"
 )
 
-// base is a variable so tests can point it at a local server.
-var base = "https://data.trafikverket.se"
-
 const (
+	base       = "https://data.trafikverket.se"
 	indexPath  = "/apb/prod/schema"
 	schemaPath = "/apb/prod/schema/%s/%s/data?annotations=true"
 	userAgent  = "trafikgen (+https://github.com/phille97/trafikinfo)"
@@ -88,15 +86,6 @@ func (s schemaRef) String() string {
 	return s.qualifiedName() + " @ " + s.Version
 }
 
-// downloadError marks a failure to fetch from Trafikverket, such as a
-// network error or the API being down: one that may well go away if tried
-// again later. Errors from schemas missing in the index are not marked,
-// since retrying won't fix those.
-type downloadError struct{ err error }
-
-func (e *downloadError) Error() string { return e.err.Error() }
-func (e *downloadError) Unwrap() error { return e.err }
-
 func download(ctx context.Context, dir string) error {
 	client := &http.Client{Timeout: 30 * time.Second}
 	defer client.CloseIdleConnections()
@@ -105,7 +94,7 @@ func download(ctx context.Context, dir string) error {
 	if err := fetch(ctx, client, base+indexPath, func(r io.Reader) error {
 		return json.NewDecoder(r).Decode(&index)
 	}); err != nil {
-		return &downloadError{fmt.Errorf("fetching schema index: %w", err)}
+		return fmt.Errorf("fetching schema index: %w", err)
 	}
 
 	refs, err := resolve(index, trvSchemas)
@@ -126,10 +115,7 @@ func download(ctx context.Context, dir string) error {
 			errs = append(errs, fmt.Errorf("%s: %w", ref, err))
 		}
 	}
-	if len(errs) > 0 {
-		return &downloadError{errors.Join(errs...)}
-	}
-	return nil
+	return errors.Join(errs...)
 }
 
 // resolve looks every wanted schema up in the index, to find its namespace

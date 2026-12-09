@@ -13,7 +13,6 @@ package main
 
 import (
 	"context"
-	"errors"
 	"flag"
 	"fmt"
 	"log"
@@ -56,7 +55,7 @@ func main() {
 		regenCmd.Parse(args[1:])
 		if err := regen(ctx, *rootDir, *reportFile, *summaryFile); err != nil {
 			cancel()
-			fatal(err)
+			log.Fatal(err)
 		}
 	case "generate":
 		generatorCmd.Parse(args[1:])
@@ -92,25 +91,11 @@ func main() {
 			return nil
 		}()
 		if err != nil {
-			cancel()
-			fatal(err)
+			log.Fatal(err)
 		}
 	default:
 		log.Fatalf("[ERROR] unknown subcommand '%s', available subcommands are: %s", args[0], strings.Join(subnames, ", "))
 	}
-}
-
-// exitDownload is the exit code when fetching from Trafikverket failed,
-// which is worth retrying later. Any other failure exits with 1.
-const exitDownload = 3
-
-func fatal(err error) {
-	log.Print(err)
-	var dl *downloadError
-	if errors.As(err, &dl) {
-		os.Exit(exitDownload)
-	}
-	os.Exit(1)
 }
 
 func newCmd(name, descr string) *flag.FlagSet {
