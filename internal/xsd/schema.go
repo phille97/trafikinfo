@@ -57,15 +57,16 @@ func (s *Schema) UnmarshalXML(d *xml.Decoder, start xml.StartElement) error {
 }
 
 type Element struct {
-	XMLName      xml.Name    `xml:"element"`
-	Name         string      `xml:"name,attr"`
-	Type         string      `xml:"type,attr"`
-	Reference    string      `xml:"ref,attr"`
-	Multiple     bool        `xml:"-"`
-	StrMaxOccurs string      `xml:"maxOccurs,attr"`
-	Nillable     bool        `xml:"nillable,attr"`
-	Annotation   *Annotation `xml:"annotation"`
-	SimpleType   *SimpleType `xml:"simpleType"`
+	XMLName      xml.Name     `xml:"element"`
+	Name         string       `xml:"name,attr"`
+	Type         string       `xml:"type,attr"`
+	Reference    string       `xml:"ref,attr"`
+	Multiple     bool         `xml:"-"`
+	StrMaxOccurs string       `xml:"maxOccurs,attr"`
+	Nillable     bool         `xml:"nillable,attr"`
+	Annotation   *Annotation  `xml:"annotation"`
+	SimpleType   *SimpleType  `xml:"simpleType"`
+	ComplexType  *ComplexType `xml:"complexType"`
 
 	// This attr is specific to Trafikverket
 	Key bool `xml:"key,attr"`
